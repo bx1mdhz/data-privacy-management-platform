@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Records of processing</h2>
+{% if error %}<p class="warning">{{ error }}</p>{% endif %}
+<form method="get" class="card">
+  <div class="row">
+    <input type="text" name="q" placeholder="Search name, system, owner…" value="{{ args.get('q','') }}">
+    <select name="sensitivity"><option value="">Any sensitivity</option>
+      {% for s in sensitivities %}<option {% if args.get('sensitivity')==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+    <select name="lawful_basis"><option value="">Any lawful basis</option>
+      {% for b in bases %}<option {% if args.get('lawful_basis')==b %}selected{% endif %}>{{ b }}</option>{% endfor %}</select>
+    <select name="status"><option value="">Any status</option>
+      <option {% if args.get('status')=='active' %}selected{% endif %}>active</option>
+      <option {% if args.get('status')=='archived' %}selected{% endif %}>archived</option></select>
+    <button type="submit">Filter</button>
+  </div>
+</form>
+
+<div class="card">
+{% if items %}
+<table><tr><th>Record</th><th>System</th><th>Data categories</th><th>Lawful basis</th>
+<th>Retention</th><th>Owner</th><th>Score</th></tr>
+{% for item in items %}{% set r = item.record %}
+<tr><td><a href="{{ url_for('record_detail', record_id=r.id) }}">{{ r.name }}</a>
+  {% if r.status == 'archived' %}<span class="tag">archived</span>{% endif %}</td>
+<td>{{ r.system }}</td><td>{{ r.data_categories }}</td>
+<td>{{ r.lawful_basis }}</td>
+<td>{{ r.retention_days }}d — {{ item.retention.state.replace('_',' ') }}
+  {% if item.retention.state == 'past_retention' %}<span class="fail">({{ item.retention.days_overdue }}d over)</span>{% endif %}</td>
+<td>{{ r.owner or "—" }}</td>
+<td class="sev-{{ item.level }}">{{ item.score }} {{ item.level }}</td></tr>
+{% endfor %}</table>
+{% else %}<p class="sub">No records match.</p>{% endif %}
+</div>
+
+<div class="card"><h3>Add a record of processing</h3>
+<form method="post">
+  <label>Name <input type="text" name="name" required></label>
+  <div class="row">
+    <label>System <input type="text" name="system"></label>
+    <label>Purpose <input type="text" name="purpose"></label>
+    <label>Owner <input type="text" name="owner"></label>
+    <label>Location <input type="text" name="location"></label>
+  </div>
+  <label>Data categories (comma separated) <input type="text" name="data_categories"></label>
+  <div class="row">
+    <label>Subject types <input type="text" name="subject_types"></label>
+    <label>Recipients <input type="text" name="recipients"></label>
+  </div>
+  <div class="row">
+    <label>Lawful basis <select name="lawful_basis">
+      {% for b in bases %}<option>{{ b }}</option>{% endfor %}</select></label>
+    <label>Sensitivity <select name="sensitivity">
+      {% for s in sensitivities %}<option {% if s=='medium' %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+    <label>Storage <select name="storage_type">
+      {% for s in storage_types %}<option>{{ s }}</option>{% endfor %}</select></label>
+    <label>Encryption <select name="encryption">
+      {% for s in encryption %}<option>{{ s }}</option>{% endfor %}</select></label>
+    <label>Access control <select name="access_control">
+      {% for s in access %}<option>{{ s }}</option>{% endfor %}</select></label>
+  </div>
+  <div class="row">
+    <label>Retention days <input type="number" name="retention_days" value="365" min="1"></label>
+    <label>People (estimate) <input type="number" name="volume_estimate" value="0" min="0"></label>
+    <label>Oldest data date <input type="date" name="oldest_data_date"></label>
+    <label>Last reviewed <input type="date" name="last_reviewed"></label>
+  </div>
+  <button type="submit">Add record</button>
+</form></div>
+{% endblock %}

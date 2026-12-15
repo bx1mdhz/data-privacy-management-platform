@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Dashboard <small class="sub">{{ today }}</small></h2>
+{% if stats.total_records == 0 %}
+<div class="card"><p>No data yet. Click <strong>Load DEMO data</strong> above
+(invented data for a fictional SME) or add your first record.</p></div>
+{% endif %}
+<div class="grid">
+  <div class="stat"><div class="num">{{ stats.org_score }}/100</div>
+    <div class="lbl">Organisation privacy risk ({{ stats.org_level }})</div></div>
+  <div class="stat"><div class="num">{{ stats.active_records }}</div>
+    <div class="lbl">Active records of processing</div></div>
+  <div class="stat"><div class="num">{{ stats.high_risk }}</div>
+    <div class="lbl">High-risk records (score ≥ 60)</div></div>
+  <div class="stat"><div class="num">{{ stats.past_retention }}</div>
+    <div class="lbl">Past retention — review/delete</div></div>
+  <div class="stat"><div class="num">{{ stats.overdue_dsars }}</div>
+    <div class="lbl">Overdue DSARs ({{ stats.open_dsars }} open)</div></div>
+  <div class="stat"><div class="num">{{ stats.overdue_tasks }}</div>
+    <div class="lbl">Overdue tasks ({{ stats.open_tasks }} open)</div></div>
+</div>
+
+<div class="card">
+<h3>Records by risk level</h3>
+{% for level in ["critical","high","medium","low"] %}
+<div class="bar-row"><span class="bar-label">{{ level }}</span>
+  <div class="bar-track"><div class="bar-fill {{ level }}"
+    style="width: {{ (100 * stats.levels[level] / stats.active_records) if stats.active_records else 0 }}%"></div></div>
+  <span class="bar-value">{{ stats.levels[level] }}</span></div>
+{% endfor %}
+<p class="sub">Average record score {{ stats.avg_score }} ·
+no lawful basis: {{ stats.no_lawful_basis }} · no owner: {{ stats.no_owner }} ·
+encryption disabled/unknown: {{ stats.unencrypted }} ·
+retention expiry ≤30 days: {{ stats.retention_due_soon }} ·
+retention uncheckable: {{ stats.retention_unknown }}</p>
+</div>
+
+{% if overdue_dsars %}
+<div class="card"><h3>⚠️ Overdue data subject requests</h3>
+<table><tr><th>Reference</th><th>Type</th><th>Due</th><th>Days overdue</th><th>Owner</th></tr>
+{% for a in overdue_dsars %}
+<tr><td>{{ a.dsar.reference }}</td><td>{{ a.dsar.request_type }}</td>
+<td>{{ a.dsar.due_date }}</td><td class="fail">{{ -a.days_left }}</td>
+<td>{{ a.dsar.owner or "—" }}</td></tr>
+{% endfor %}</table></div>
+{% endif %}
+
+<div class="card"><h3>Top privacy risks</h3>
+{% if stats.top_risks %}
+<table><tr><th>Record</th><th>Score</th><th>Level</th><th>Lawful basis</th><th>Owner</th></tr>
+{% for record, score, level in stats.top_risks %}
+<tr><td><a href="{{ url_for('record_detail', record_id=record.id) }}">{{ record.name }}</a></td>
+<td>{{ score }}</td><td class="sev-{{ level }}">{{ level }}</td>
+<td>{{ record.lawful_basis }}</td><td>{{ record.owner or "—" }}</td></tr>
+{% endfor %}</table>
+{% else %}<p class="sub">No active records yet.</p>{% endif %}
+</div>
+
+<div class="card"><h3>Recent activity (audit log)</h3>
+{% if audit %}
+<table><tr><th>When</th><th>Action</th><th>Detail</th></tr>
+{% for row in audit %}
+<tr><td>{{ row.created_at }}</td><td>{{ row.action }}</td><td>{{ row.detail }}</td></tr>
+{% endfor %}</table>
+{% else %}<p class="sub">Nothing yet.</p>{% endif %}
+</div>
+{% endblock %}

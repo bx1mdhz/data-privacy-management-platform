@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Reports &amp; history</h2>
+<div class="card">
+<p>Organisation privacy risk: <strong>{{ stats.org_score }}/100
+({{ stats.org_level }})</strong> · {{ stats.active_records }} active records ·
+{{ stats.past_retention }} past retention · {{ stats.overdue_dsars }} overdue
+DSARs · {{ stats.overdue_tasks }} overdue tasks.</p>
+<p class="sub">Reports summarise data you entered yourself. Not legal advice,
+not a compliance certificate.</p>
+<div class="row">
+  <a class="btn" href="{{ url_for('report_md') }}">Markdown report</a>
+  <a class="btn" href="{{ url_for('report_csv', kind='records') }}">Records CSV</a>
+  <a class="btn" href="{{ url_for('report_csv', kind='dsars') }}">DSARs CSV</a>
+  <a class="btn" href="{{ url_for('report_csv', kind='tasks') }}">Tasks CSV</a>
+</div></div>
+
+<div class="card"><h3>Audit log / history</h3>
+{% if audit %}
+<table><tr><th>When</th><th>Action</th><th>Detail</th><th>Actor</th></tr>
+{% for row in audit %}
+<tr><td>{{ row.created_at }}</td><td>{{ row.action }}</td>
+<td>{{ row.detail }}</td><td>{{ row.actor or "—" }}</td></tr>
+{% endfor %}</table>
+{% else %}<p class="sub">No activity yet.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Data subject requests (DSAR)</h2>
+<p class="sub">Default response deadline: 30 days from receipt — check the
+deadline that applies in your jurisdiction. Not legal advice.</p>
+{% if error %}<p class="warning">{{ error }}</p>{% endif %}
+<form method="get" class="card"><div class="row">
+  <select name="status"><option value="">Any status</option>
+    {% for s in statuses %}<option {% if args.get('status')==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <select name="request_type"><option value="">Any type</option>
+    {% for t in types %}<option {% if args.get('request_type')==t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+  <button type="submit">Filter</button>
+</div></form>
+
+<div class="card">
+{% if items %}
+<table><tr><th>Reference</th><th>Type</th><th>Subject</th><th>Received</th>
+<th>Due</th><th>Status</th><th>Days left</th><th>Owner</th><th>Move to</th></tr>
+{% for a in items %}{% set d = a.dsar %}
+<tr><td>{{ d.reference }}</td><td>{{ d.request_type }}</td>
+<td>{{ d.subject_name }}</td><td>{{ d.received_date }}</td><td>{{ d.due_date }}</td>
+<td>{{ d.status.replace('_',' ') }}{% if a.overdue %} <span class="fail">OVERDUE</span>{% endif %}
+  {% if a.due_soon %} <span class="tag">due soon</span>{% endif %}</td>
+<td>{% if a.days_left is none %}—{% else %}{{ a.days_left }}{% endif %}</td>
+<td>{{ d.owner or "—" }}</td>
+<td>{% for nxt in transitions[d.status] %}
+  <form method="post" action="{{ url_for('dsar_status', dsar_id=d.id) }}" style="display:inline">
+    <input type="hidden" name="status" value="{{ nxt }}">
+    <button type="submit">{{ nxt.replace('_',' ') }}</button></form>
+  {% endfor %}</td></tr>
+{% endfor %}</table>
+{% else %}<p class="sub">No DSARs match.</p>{% endif %}
+</div>
+
+<div class="card"><h3>Log a new request</h3>
+<form method="post"><div class="row">
+  <label>Reference <input type="text" name="reference" required></label>
+  <label>Type <select name="request_type">
+    {% for t in types %}<option>{{ t }}</option>{% endfor %}</select></label>
+  <label>Subject <input type="text" name="subject_name"></label>
+  <label>Received <input type="date" name="received_date" value="{{ today }}"></label>
+  <label>Owner <input type="text" name="owner"></label>
+  <button type="submit">Add DSAR (due +30 days)</button>
+</div></form></div>
+{% endblock %}

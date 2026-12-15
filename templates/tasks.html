@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Remediation tasks</h2>
+{% if error %}<p class="warning">{{ error }}</p>{% endif %}
+<form method="get" class="card"><div class="row">
+  <select name="status"><option value="">Any status</option>
+    {% for s in statuses %}<option {% if args.get('status')==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <button type="submit">Filter</button>
+</div></form>
+
+<div class="card">
+{% if items %}
+<table><tr><th>Task</th><th>Linked</th><th>Owner</th><th>Due</th>
+<th>Priority</th><th>Status</th><th></th></tr>
+{% for a in items %}{% set t = a.task %}
+<tr><td>{{ t.title }}</td>
+<td>{{ t.record_name or t.dsar_reference or "—" }}</td>
+<td>{{ t.owner or "—" }}</td><td>{{ t.due_date }}</td><td>{{ t.priority }}</td>
+<td>{{ t.status.replace('_',' ') }}{% if a.overdue %} <span class="fail">OVERDUE</span>{% endif %}
+  {% if a.due_soon %} <span class="tag">due soon</span>{% endif %}</td>
+<td>{% if t.status in ('open','in_progress') %}
+  <form method="post" action="{{ url_for('task_done', task_id=t.id) }}">
+  <button type="submit">Done</button></form>{% endif %}</td></tr>
+{% endfor %}</table>
+{% else %}<p class="sub">No tasks match.</p>{% endif %}
+</div>
+
+<div class="card"><h3>Add a task</h3>
+<form method="post"><div class="row">
+  <input type="text" name="title" placeholder="Task title" required>
+  <select name="record_id"><option value="">No linked record</option>
+    {% for r in records %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}</select>
+  <input type="text" name="owner" placeholder="Owner">
+  <input type="date" name="due_date" required>
+  <select name="priority">{% for p in priorities %}
+    <option {% if p=='medium' %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+  <button type="submit">Add task</button>
+</div></form></div>
+{% endblock %}

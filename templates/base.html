@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Privacy Management Platform</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+<h1>🔐 Data Privacy <small>Management Platform</small></h1>
+<nav class="row">
+  <a class="btn" href="{{ url_for('dashboard') }}">Dashboard</a>
+  <a class="btn" href="{{ url_for('record_list') }}">Records</a>
+  <a class="btn" href="{{ url_for('dsar_list') }}">DSARs</a>
+  <a class="btn" href="{{ url_for('task_list') }}">Tasks</a>
+  <a class="btn" href="{{ url_for('reports_page') }}">Reports</a>
+  <form method="post" action="{{ url_for('load_demo') }}" style="display:inline">
+    <button type="submit">Load DEMO data</button>
+  </form>
+</nav>
+<p class="warning">⚠️ <strong>Not legal advice.</strong> This tool helps you
+organise your own personal-data inventory, data subject requests and
+retention reviews. It does not certify compliance with any privacy law —
+check your obligations with a qualified professional. Only enter data you
+are authorised to manage; demo data is invented and labelled DEMO.</p>
+{% block content %}{% endblock %}
+<div class="signature">
+  <img src="{{ url_for('static', filename='signature.svg') }}" alt="KADIM Mohamed signature">
+  <p>BY: KADIM Mohamed</p>
+</div>
+</main>
+</body>
+</html>
